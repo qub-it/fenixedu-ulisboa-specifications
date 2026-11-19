@@ -40,7 +40,6 @@ import org.fenixedu.academic.domain.ExecutionYear;
 import org.fenixedu.academic.domain.degree.DegreeType;
 import org.fenixedu.academic.domain.evaluation.season.EvaluationSeasonPeriod;
 import org.fenixedu.academic.domain.evaluation.season.EvaluationSeasonPeriodType;
-import org.fenixedu.academic.domain.evaluation.season.EvaluationSeasonServices;
 import org.fenixedu.bennu.IBean;
 import org.fenixedu.bennu.TupleDataSourceBean;
 import org.joda.time.Interval;
@@ -245,9 +244,8 @@ public class EvaluationSeasonPeriodBean implements IBean {
                 .collect(Collectors.<TupleDataSourceBean> toList()));
 
         // seasons
-        setSeasonDataSource(EvaluationSeason.findByActive(true).sorted(EvaluationSeasonServices.SEASON_ORDER_COMPARATOR)
-                .map(l -> new TupleDataSourceBean(((EvaluationSeason) l).getExternalId(),
-                        EvaluationSeasonServices.getDescriptionI18N((EvaluationSeason) l).getContent()))
+        setSeasonDataSource(EvaluationSeason.findByActive(true).sorted(EvaluationSeason.SEASON_ORDER_COMPARATOR)
+                .map(l -> new TupleDataSourceBean(l.getExternalId(), l.getDescriptionI18N().getContent()))
                 .collect(Collectors.<TupleDataSourceBean> toList()));
 
         // degree types
