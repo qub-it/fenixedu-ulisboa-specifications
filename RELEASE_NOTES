@@ -1,3 +1,5 @@
+- Refactor: Replace EvaluationSeasonInformation deprecated references [#qubIT-Fenix-5018]
+
 11.1.1 (12-11-2026)
 - Refactor: Replace Enrolment deprecated methods references [#qubIT-Fenix-9581]
 
