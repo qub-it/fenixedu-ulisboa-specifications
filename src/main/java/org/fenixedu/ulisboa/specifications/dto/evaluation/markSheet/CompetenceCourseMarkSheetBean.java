@@ -51,7 +51,6 @@ import org.fenixedu.academic.domain.evaluation.config.MarkSheetSettings;
 import org.fenixedu.academic.domain.evaluation.markSheet.CompetenceCourseMarkSheet;
 import org.fenixedu.academic.domain.evaluation.markSheet.CompetenceCourseMarkSheetChangeRequestStateEnum;
 import org.fenixedu.academic.domain.evaluation.markSheet.CompetenceCourseMarkSheetStateEnum;
-import org.fenixedu.academic.domain.evaluation.season.EvaluationSeasonServices;
 import org.fenixedu.academic.dto.evaluation.markSheet.MarkBean;
 import org.fenixedu.academic.dto.evaluation.markSheet.report.AbstractSeasonReport;
 import org.fenixedu.academic.services.evaluation.MarkSheetStatusReportService;
@@ -68,7 +67,6 @@ import org.joda.time.DateTime;
 import org.joda.time.LocalDate;
 
 import com.google.common.base.Joiner;
-import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 
@@ -144,16 +142,16 @@ public class CompetenceCourseMarkSheetBean implements IBean {
     }
 
     public void setEvaluationSeasonDataSource(final Set<EvaluationSeason> value) {
-        this.evaluationSeasonDataSource = value.stream().sorted(EvaluationSeasonServices.SEASON_ORDER_COMPARATOR).map(x -> {
+        this.evaluationSeasonDataSource = value.stream().sorted(EvaluationSeason.SEASON_ORDER_COMPARATOR).map(x -> {
             TupleDataSourceBean tuple = new TupleDataSourceBean();
             tuple.setId(x.getExternalId());
-            tuple.setText(EvaluationSeasonServices.getDescriptionI18N(x).getContent());
+            tuple.setText(x.getDescriptionI18N().getContent());
             return tuple;
         }).collect(Collectors.toList());
     }
 
     public Set<EvaluationSeason> getEvaluationSeasonsToReport() {
-        return getEvaluationSeason() == null ? EvaluationSeasonServices.findByActive(true).collect(Collectors.toSet()) : Sets
+        return getEvaluationSeason() == null ? EvaluationSeason.findByActive(true).collect(Collectors.toSet()) : Sets
                 .newHashSet(getEvaluationSeason());
     }
 
@@ -180,11 +178,10 @@ public class CompetenceCourseMarkSheetBean implements IBean {
 
     public List<String> getReportsSummary(final List<? extends AbstractSeasonReport> input) {
 
-        return input.stream()
-                .sorted((x, y) -> EvaluationSeasonServices.SEASON_ORDER_COMPARATOR.compare(x.getSeason(), y.getSeason()))
+        return input.stream().sorted((x, y) -> EvaluationSeason.SEASON_ORDER_COMPARATOR.compare(x.getSeason(), y.getSeason()))
                 .map(report -> {
 
-                    return "<strong>" + EvaluationSeasonServices.getDescriptionI18N(report.getSeason()).getContent()
+                    return "<strong>" + report.getSeason().getDescriptionI18N().getContent()
                             + "</strong>: " + Joiner.on("; ").join(
 
                                     reportLabelFor("totalStudents", String.valueOf(report.getTotalStudents())),
@@ -657,7 +654,7 @@ public class CompetenceCourseMarkSheetBean implements IBean {
 
         updateCourseEvaluationDataSource();
 
-        setEvaluationSeasonDataSource(EvaluationSeasonServices.findByActive(true).collect(Collectors.toSet()));
+        setEvaluationSeasonDataSource(EvaluationSeason.findByActive(true).collect(Collectors.toSet()));
 
         updateCertifierDataSource();
 
@@ -724,18 +721,6 @@ public class CompetenceCourseMarkSheetBean implements IBean {
 
         for (final MarkBean markBean : getUpdateGradeBeans()) {
             markBean.updateGrade();
-        }
-    }
-
-    public boolean isSupportsEmptyGrades() {
-        return EvaluationSeasonServices.isSupportsEmptyGrades(getEvaluationSeason());
-    }
-
-    public void checkRulesForSubmission() {
-
-        if (!isSupportsEmptyGrades() && getUpdateGradeBeans().stream().anyMatch(e -> Strings.isNullOrEmpty(e.getGradeValue()))) {
-            throw new ULisboaSpecificationsDomainException("error.CompetenceCourseMarkSheetBean.emptyGrades",
-                    getEvaluationSeason().getName().getContent());
         }
     }
 
